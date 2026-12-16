@@ -52,23 +52,25 @@
 // console.log(JSON.parse(jsonString));
 
 
-async function fetchSamplePost(){
-  try{
-    const response = await fetch ("https://jsonplaceholder.typicode.com/posts/1");
+// async function fetchSamplePost(){
+//   try{
+//     const response = await fetch ("https://jsonplaceholder.typicode.com/posts/1");
 
-    if (!response.ok){
-      throw new Error(`HTTP error! Status: ${response.status}`)
-    }
+//     if (!response.ok){
+//       throw new Error(`HTTP error! Status: ${response.status}`)
+//     }
 
-    const data = await response.json();
-    console.log("Fetched title:",data.title);
-  }
+//     const data = await response.json();
+//     console.log("Fetched title:",data.title);
+//   }
 
-  catch(error){
-    console.error("Failed to fetch post:",error.message);
+//   catch(error){
+//     console.error("Failed to fetch post:",error.message);
 
-  }
+//   }
 
-}
+// }
 
-fetchSamplePost()
+// fetchSamplePost()
+
+
