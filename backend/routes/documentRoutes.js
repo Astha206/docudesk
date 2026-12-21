@@ -1,5 +1,6 @@
+// traffic map for document endpoints
 const express = require("express");
-const router = express.Router();
+const router = express.Router(); // modular express router object 
 const { upload } = require("../middleware/uploadMiddleware");
 const {
   createDocument,
@@ -12,3 +13,4 @@ router.post("/documents/upload", upload.single("file"), uploadDocument);
 router.get("/documents/:id/image", getDocumentImage);
 
 module.exports = router;
+

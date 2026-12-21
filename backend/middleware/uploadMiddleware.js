@@ -1,10 +1,22 @@
+
+//It configures Multer to ensure the uploads folder exists - save to disk 
+// and to safely save, filter (JPG/PNG only), rename, and size-limit (5 MB) uploaded files on disk.
 const multer = require("multer")
+
+//built-in file system module for reading, writing, creating, and deleting files and directories on disk.
 const fs = require("fs")
+
+//Node.js's built-in path utility
 const path = require("path")
 
+//__dirname - middleware/ .. - backend
 const uploadDir = path.join(__dirname,"..","uploads")
+
+// Make the folder if it isn't there yet (and don't crash if it already exists).
 fs.mkdirSync(uploadDir,{recursive : true})
 
+
+//
 const storage = multer.diskStorage({
     destination : (req,file,cb) => cb(null,uploadDir),
     filename :(req,file,cb) =>{

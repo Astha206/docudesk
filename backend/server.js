@@ -5,7 +5,6 @@ require("dotenv").config();
 
 const express = require("express");
 const mongoose = require("mongoose");
-const Document = require("./models/document.js")
 const documentRoutes = require("./routes/documentRoutes");
 
 const app = express();
@@ -36,34 +35,7 @@ app.post("/echo", (req, res) => {
 
 
 
-// app.post("/documents", async (req,res) => {
-//     try{
-//         const {originalName, filePath, status} = req.body;
-//         const doc = await Document.create({
-//             originalName, filePath, status
-//         });
-//         res.status(201).json(doc)
-
-//     }
-//     catch(err){
-
-//         res.status(400).json({error : err.message})
-//     }
-// })
-
-
-app.get("/documents", async (req,res) =>{
-    try{
-        const docs = await Document.find().sort({createdAt :  -1})
-        res.status(200).json(docs)
-    }
-    catch(err){
-        res.status(500).json({error: err.message})
-    }
-
-})
-
-
+// 404 catch-all: runs only if no earlier route matched the request.
 app.use((req, res) => {
     res.status(404).json({ error: "route not found" })
 
@@ -71,18 +43,20 @@ app.use((req, res) => {
 )
 
 
+
+// Centralized error handler - for unexpected errors 
 app.use((err,req,res,next) =>{
-    console.error(err)
+    console.error(err) // writes to stderr
     const status = err.statusCode || 500
     res.status(status).json({error :err.message || "Internal server error"})
 })
 
-
+// // Validates MONGO_URI, connects to MongoDB before opening the port, and exits with 1 on failure.
 async function startServer(){
 
     if(!MONGO_URI){
         console.error("Missing MONGO_URI in .env");
-        process.exit(1);   
+        process.exit(1); // tops the Node.js process immediately with exit code 1(exited with error)
     }
 
     try{
