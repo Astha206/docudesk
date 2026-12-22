@@ -76,10 +76,6 @@ async function extractInvoiceFromImage(imagePath,mimeType = "image/png") {
 
 }
 
-
-
-
-
 module.exports = {
   PROMPT_VERSION,
   readImageAsBase64,
