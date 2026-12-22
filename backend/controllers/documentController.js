@@ -3,6 +3,7 @@
 
 const Document = require("../models/document.js")
 const {createDocumentSchema} = require("../validators/documentValidator.js")
+const {runDocumentExtraction} = require("../services/pipelineService")
 const path = require("path") // 
 
 
@@ -68,4 +69,73 @@ async function getDocumentImage(req,res,next){
     }
 }
 
-module.exports = {createDocument,uploadDocument,getDocumentImage}
+
+// Returns all stored documents newest-first for the documents list / UI refresh.
+async function listDocuments(req,res,next){
+     try{
+        const docs = await Document.find().sort({createdAt:-1})
+        res.json(docs);
+    }
+
+     catch(err){
+        next(err)
+    }
+}
+
+
+async function extractDocument(req,res,next){
+    try{
+        const doc = await Document.findById(req.params.id);
+      
+       if(!doc) return res.status(404).json({error :"Document not found"});
+       doc.status = "processing";
+       await doc.save();
+
+       const started = Date.now();
+       const outcome = await runDocumentExtraction(doc.filePath);
+       const latencyMs = Date.now() - started;
+
+       if(!outcome.ok) {
+        doc.status = "failed";
+        doc.extraction = {
+        promptVersion: outcome.promptVersion,
+        model: outcome.model,
+        latencyMs,
+        attempts: outcome.attempts,
+        rawReply: outcome.rawReply,
+
+        };
+        await doc.save();
+        return res.status(422).json({error:outcome.error,document:doc});
+       }
+
+       doc.extraction ={
+      fields: outcome.data,
+      promptVersion: outcome.promptVersion,
+      model: outcome.model,
+      tokensIn: outcome.usage.prompt_tokens ?? null,
+      tokensOut: outcome.usage.completion_tokens ?? null,
+      estimatedCost: outcome.estimatedCost ?? 0,
+      latencyMs,
+      attempts: outcome.attempts,
+      rawReply: outcome.rawReply,
+
+       };
+
+       doc.status = "extracted";
+       await doc.save();
+
+       res.status(200).json(doc);
+
+    }
+
+    catch(err){
+        next(err);
+    }
+     
+
+
+
+}
+
+module.exports = {createDocument,uploadDocument,getDocumentImage,extractDocument,listDocuments}

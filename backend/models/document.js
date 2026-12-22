@@ -5,7 +5,20 @@ const documentSchema = new mongoose.Schema({
     originalName :{type :String,required :true},
     filePath :{type:String,required:true},
     mimeType: {type: String},
-    status :{type:String,default :"uploaded"},
+    status :{type:String,
+    enum: ["uploaded", "processing", "extracted", "auto_approved", "needs_review", "failed"],
+    default :"uploaded"},
+    extraction :{ 
+     fields : mongoose.Schema.Types.Mixed, // Stores the validated invoice JSON as-is without duplicating the Zod schema in Mongoose.
+     promptVersion: String,
+     model : String,
+     tokensIn : Number,
+     tokensOut : Number,
+     estimatedCost :Number,
+     latencyMs : Number,
+     attempts :Number,
+     rawReply : String, // The unparsed/raw text response from the model
+    },
     createdAt :{type:Date,default:Date.now}, 
     // Date.now (no parens) runs per new document, not once at load time.
 })
