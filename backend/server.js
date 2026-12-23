@@ -1,3 +1,5 @@
+const cors = require("cors")
+
 require("dotenv").config();
 // Loads the dotenv package,then config() reads .env and loads into process.env 
 // process represents currently running node program 
@@ -13,7 +15,7 @@ const app = express();
 const PORT = 3000;
 const MONGO_URI = process.env.MONGODB_URI
 
-
+app.use(cors());
 // app.use - adds a function/router to the list of handlers Express runs for incoming requests.
 app.use(express.json());
 // express.json - converts json text to js object and attaches to req.body

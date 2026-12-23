@@ -1,122 +1,73 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+
+import { useEffect,useState } from "react";
+
+const API = "http://localhost:3000";
+
+export default function App(){
+
+  const [docs,setDocs] = useState([]); // Stores the currently selected invoice file (null before the user picks one) and its setter.
+  const [file,setFile] = useState(null); // Stores the currently selected invoice file (null before the user picks one) and its setter.
+
+
+  // Fetches the current list of documents from Express and updates the docs state safely.
+  async function loadDocs(){
+    const res = await fetch(`${API}/documents`)
+    const data = await res.json();
+    setDocs(Array.isArray(data) ? data : []);
+
+  }
+  // Runs loadDocs once when App first mounts so existing documents show immediately.
+  useEffect(() => {
+    loadDocs();
+  },[]
+
+  )
+
+  // Uploads the selected invoice file to Express and refreshes the document list.
+  async function handleUpload(e){
+    e.preventDefault();
+    if(!file) return;
+    const form = new FormData();
+    form.append("file",file);
+    await fetch(`${API}/documents/upload`,{method : "POST",body :form});
+    setFile(null);
+    loadDocs();
+  }
+
+
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    // Main page wrapper for the DocuDesk UI.
+    <div style={{ maxWidth: 800, margin: "40px auto", fontFamily: "sans-serif" }}>
+      <h1>DocuDesk</h1>
 
-      <div className="ticks"></div>
+      {/* Upload form wired to handleUpload so submitting doesn't reload the page. */}
+      <form onSubmit={handleUpload}>
+        {/* File picker; updates `file` state with the first chosen file (or null). */}
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setFile(e.target.files?.[0] || null)}
+        />
+        {/* Submits the form and triggers handleUpload. */}
+        <button type="submit">Upload</button>
+      </form>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {/* Renders every uploaded document from the `docs` array. */}
+      <ul>
+        {docs.map((d) => (
+          // `key` helps React track each row across re-renders.
+          <li key={d.id}>
+            <strong>{d.originalName}</strong> — {d.status}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
-export default App
+
+
+
+
