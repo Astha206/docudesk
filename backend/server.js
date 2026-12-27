@@ -1,13 +1,13 @@
-const cors = require("cors")
-
 require("dotenv").config();
 // Loads the dotenv package,then config() reads .env and loads into process.env 
 // process represents currently running node program 
 
+const cors = require("cors")
 
 const express = require("express");
 const mongoose = require("mongoose");
 const documentRoutes = require("./routes/documentRoutes");
+
 
 const app = express();
 // Creates the Express application object 
@@ -15,10 +15,15 @@ const app = express();
 const PORT = 3000;
 const MONGO_URI = process.env.MONGODB_URI
 
+
+// Enables Cross-Origin Resource Sharing so the browser frontend (e.g., Vite) can call this API.
 app.use(cors());
 // app.use - adds a function/router to the list of handlers Express runs for incoming requests.
 app.use(express.json());
 // express.json - converts json text to js object and attaches to req.body
+
+
+app.use("/auth", require("./routes/authRoutes"));
 app.use(documentRoutes);
 
 

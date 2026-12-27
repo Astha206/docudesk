@@ -44,6 +44,105 @@ function stripFences(text){
     return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
 }
 
+const SCALAR_FIELD_KEYS = [
+    "vendorName",
+    "invoiceNumber",
+    "invoiceDate",
+    "dueDate",
+    "currency",
+    "subtotal",
+    "tax",
+    "total",
+];
+
+const KEY_ALIASES = {
+    vendorName: ["vendor_name", "vendor"],
+    invoiceNumber: ["invoice_number", "invoice_no", "invoiceNo", "invoice_id"],
+    invoiceDate: ["invoice_date", "date"],
+    dueDate: ["due_date"],
+    currency: ["currency_code"],
+    subtotal: ["sub_total"],
+    tax: ["tax_amount", "vat", "gst"],
+    total: ["total_amount", "grand_total", "amount_due"],
+    items: ["line_items", "lineItems"],
+};
+
+function toNumberOrNull(val){
+    if(typeof val === "number") return Number.isFinite(val) ? val : null;
+    if(typeof val === "string"){
+        const trimmed = val.trim().replace(/,/g, "");
+        if(!trimmed) return null;
+        const parsed = Number(trimmed);
+        return Number.isFinite(parsed) ? parsed : null;
+    }
+    return null;
+}
+
+function normalizeFieldEntry(raw){
+    if(raw !== null && typeof raw === "object" && !Array.isArray(raw)){
+        const rawValue = raw.value;
+        const value =
+            rawValue === undefined || rawValue === null
+                ? null
+                : typeof rawValue === "string" || typeof rawValue === "number"
+                  ? (typeof rawValue === "number" && !Number.isFinite(rawValue) ? null : rawValue)
+                  : String(rawValue);
+        const rawConf = typeof raw.confidence === "string" ? Number(raw.confidence) : raw.confidence;
+        const confidence =
+            typeof rawConf === "number" && Number.isFinite(rawConf)
+                ? Math.min(1, Math.max(0, rawConf))
+                : 0.5;
+        return { value, confidence };
+    }
+    const value =
+        raw === undefined || raw === null
+            ? null
+            : typeof raw === "string" || typeof raw === "number"
+              ? (typeof raw === "number" && !Number.isFinite(raw) ? null : raw)
+              : String(raw);
+    return { value, confidence: 0.5 };
+}
+
+function normalizeExtractionPayload(raw){
+    if(!raw || typeof raw !== "object" || Array.isArray(raw)){
+        return {};
+    }
+
+    const pick = (canonical) => {
+        if(raw[canonical] !== undefined) return raw[canonical];
+        for(const alias of KEY_ALIASES[canonical] ?? []){
+            if(raw[alias] !== undefined) return raw[alias];
+        }
+        return undefined;
+    };
+
+    const normalized = {};
+    for(const key of SCALAR_FIELD_KEYS){
+        normalized[key] = normalizeFieldEntry(pick(key));
+    }
+
+    const rawItems = pick("items");
+    normalized.items = Array.isArray(rawItems)
+        ? rawItems
+              .filter((item) => item && typeof item === "object")
+              .map((item) => ({
+                  description:
+                      item.description !== undefined && item.description !== null
+                          ? String(item.description)
+                          : item.name !== undefined && item.name !== null
+                            ? String(item.name)
+                            : null,
+                  quantity: toNumberOrNull(item.quantity ?? item.qty),
+                  unitPrice: toNumberOrNull(item.unitPrice ?? item.unit_price ?? item.price),
+                  lineTotal: toNumberOrNull(
+                      item.lineTotal ?? item.line_total ?? item.amount ?? item.total
+                  ),
+              }))
+        : [];
+
+    return normalized;
+}
+
 
 // Wraps setTimeout in a Promise so async retry loops can pause for backoff delays with await.
 // setTimeout - pass a callback function (resolve) that runs after ms 
@@ -83,8 +182,9 @@ async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {
             lastRawReply = result.rawReply ?? ""; 
 
             const parsedJson = JSON.parse(stripFences(lastRawReply));
-            //safeParse is a Zod schema method that validates parsedJson against invoiceExtractionSchema
-            const validated = invoiceExtractionSchema.safeParse(parsedJson)
+            const normalizedJson = normalizeExtractionPayload(parsedJson);
+            //safeParse is a Zod schema method that validates normalizedJson against invoiceExtractionSchema
+            const validated = invoiceExtractionSchema.safeParse(normalizedJson)
 
 
             if(validated.success){
@@ -98,6 +198,15 @@ async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {
             }
 
             feedback = `Schema validation failed: ${JSON.stringify(z.flattenError(validated.error))}`;
+
+            if(attempt > maxRetries){
+                return {
+                    ok: false,
+                    attempts: attempt,
+                    rawReply: lastRawReply,
+                    error: feedback,
+                };
+            }
 
         }
 
@@ -127,10 +236,17 @@ async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {
         }
 
     }
+
+    return {
+        ok: false,
+        attempts: 0,
+        rawReply: lastRawReply,
+        error: feedback || "Extraction failed",
+    };
 }
 
 
-module.exports = { invoiceExtractionSchema, extractWithRetries };
+module.exports = { invoiceExtractionSchema, extractWithRetries, normalizeExtractionPayload };
 
 
 

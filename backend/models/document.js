@@ -6,8 +6,9 @@ const documentSchema = new mongoose.Schema({
     filePath :{type:String,required:true},
     mimeType: {type: String},
     status :{type:String,
-    enum: ["uploaded", "processing", "extracted", "auto_approved", "needs_review", "failed"],
+    enum: ["uploaded", "processing", "extracted", "auto_approved", "needs_review", "approved", "rejected", "failed"],
     default :"uploaded"},
+    routingIssues: { type: [mongoose.Schema.Types.Mixed], default: [] },
     extraction :{ 
      fields : mongoose.Schema.Types.Mixed, // Stores the validated invoice JSON as-is without duplicating the Zod schema in Mongoose.
      promptVersion: String,
