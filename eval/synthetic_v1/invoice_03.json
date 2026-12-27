@@ -1,0 +1,10 @@
+{
+  "vendorName": "Vendor 3 Pvt Ltd",
+  "invoiceNumber": "INV-2026-0003",
+  "invoiceDate": "2026-11-04",
+  "dueDate": "2026-12-04",
+  "currency": "GBP",
+  "subtotal": 2000,
+  "tax": 360.0,
+  "total": 2360.0
+}

@@ -1,0 +1,10 @@
+{
+  "vendorName": "Vendor 7 Pvt Ltd",
+  "invoiceNumber": "INV-2026-0007",
+  "invoiceDate": "2026-11-08",
+  "dueDate": "2026-12-08",
+  "currency": "GBP",
+  "subtotal": 4000,
+  "tax": 720.0,
+  "total": 4720.0
+}
