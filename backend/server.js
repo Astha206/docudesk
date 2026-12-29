@@ -7,6 +7,7 @@ const cors = require("cors")
 const express = require("express");
 const mongoose = require("mongoose");
 const documentRoutes = require("./routes/documentRoutes");
+const { rateLimit } = require("./middleware/safetyMiddleware");
 
 
 const app = express();
@@ -24,6 +25,8 @@ app.use(express.json());
 
 
 app.use("/auth", require("./routes/authRoutes"));
+app.use("/api", rateLimit(), require("./routes/askRoute"));
+app.use("/api", rateLimit(), require("./routes/statsRoute"));
 app.use(documentRoutes);
 
 
@@ -54,7 +57,8 @@ app.use((req, res) => {
 // Centralized error handler - for unexpected errors 
 app.use((err,req,res,next) =>{
     console.error(err) // writes to stderr
-    const status = err.statusCode || 500
+    const isClientUploadErr = err.name === "MulterError" || err.message === "Only JPG and PNG files are allowed";
+    const status = err.statusCode || (isClientUploadErr ? 400 : 500)
     res.status(status).json({error :err.message || "Internal server error"})
 })
 
