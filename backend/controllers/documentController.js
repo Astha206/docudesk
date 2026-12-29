@@ -3,8 +3,12 @@
 
 const Document = require("../models/document.js")
 const AuditLog = require("../models/auditLog");
+const { z } = require("zod");
 const {createDocumentSchema} = require("../validators/documentValidator.js")
 const {runDocumentExtraction} = require("../services/pipelineService")
+const { indexApprovedDocument } = require("../services/vectorIndexService");
+const { detectPromptInjection } = require("../middleware/safetyMiddleware");
+const fs = require("fs");
 const path = require("path") // 
 
 
@@ -14,7 +18,7 @@ async function createDocument(req,res,next){
 
     const parsed = createDocumentSchema.safeParse(req.body)
     if(!parsed.success){
-        return res.status(400).json({error : parsed.error.flattenError()}) // formats errors
+        return res.status(400).json({error : z.flattenError(parsed.error)}) // formats errors
     }
 
     const doc = await Document.create(parsed.data);
@@ -58,11 +62,17 @@ async function getDocumentImage(req,res,next){
     try{
         const doc = await Document.findById(req.params.id);
         if(!doc){
-            return res.status(400).json({error:"Document not found"})
+            return res.status(404).json({error:"Document not found"})
         }
-    // doc.filePath is Multer's saved disk path; path.resolve() turns it into an
-    // absolute OS path, and res.sendFile() reads + streams it with Content-Type.
-        res.sendFile(path.resolve(doc.filePath)) 
+        const candidates = [
+            path.resolve(doc.filePath),
+            path.resolve(__dirname, "..", "..", doc.filePath),
+        ];
+        const resolved = candidates.find((p) => fs.existsSync(p));
+        if (!resolved) {
+            return res.status(404).json({ error: "Document image file not found on disk" });
+        }
+        res.sendFile(resolved);
     }
     catch(err){
         next(err);
@@ -86,14 +96,27 @@ async function listDocuments(req,res,next){
 
 async function extractDocument(req,res,next){
     try{
-        const doc = await Document.findById(req.params.id);
-      
-       if(!doc) return res.status(404).json({error :"Document not found"});
-       doc.status = "processing";
-       await doc.save();
+        const existing = await Document.findById(req.params.id);
+        if(!existing) return res.status(404).json({error :"Document not found"});
+
+        const doc = await Document.findOneAndUpdate(
+          { _id: req.params.id, status: { $ne: "processing" } },
+          { $set: { status: "processing" } },
+          { new: true }
+        );
+        if (!doc) {
+          return res.status(409).json({ error: "Extraction already in progress" });
+        }
 
        const started = Date.now();
-       const outcome = await runDocumentExtraction(doc.filePath);
+       let outcome;
+       try {
+         outcome = await runDocumentExtraction(doc.filePath);
+       } catch (extractErr) {
+         doc.status = "failed";
+         await doc.save();
+         return next(extractErr);
+       }
        const latencyMs = Date.now() - started;
 
        if(!outcome || !outcome.ok) {
@@ -107,7 +130,11 @@ async function extractDocument(req,res,next){
 
         };
         await doc.save();
-        return res.status(422).json({error:outcome?.error || "Extraction failed",document:doc});
+        return res.status(422).json({
+          error: outcome?.error || "Extraction failed",
+          errorDetail: outcome?.errorDetail ?? null,
+          document: doc,
+        });
        }
 
        doc.extraction ={
@@ -123,8 +150,24 @@ async function extractDocument(req,res,next){
 
        };
 
-       doc.routingIssues = outcome.routing?.issues ?? [];
-       doc.status = outcome.routing?.status || "extracted";
+       const issues = [...(outcome.routing?.issues ?? [])];
+       const suspicion =
+         detectPromptInjection(outcome.rawReply) ||
+         detectPromptInjection(JSON.stringify(outcome.data || {}));
+
+       if (suspicion) {
+         console.warn(`[safety] Prompt injection pattern detected in document ${doc._id}`);
+         issues.push({
+           rule: "prompt_injection",
+           severity: "warning",
+           message: "Suspicious instruction-like text detected in extracted document",
+         });
+       }
+
+       doc.routingIssues = issues;
+       doc.status = suspicion && outcome.routing?.status === "auto_approved"
+         ? "needs_review"
+         : outcome.routing?.status || "extracted";
        await doc.save();
 
        res.status(200).json(doc);
@@ -184,6 +227,15 @@ async function approveDocument(req, res, next) {
     doc.status = "approved";
     await doc.save();
 
+    let indexedChunks = 0;
+    try {
+      indexedChunks = await indexApprovedDocument(doc);
+    } catch (err) {
+      console.error("Failed to index approved document:", err.message);
+    }
+
+
+
     await AuditLog.create({
       documentId: doc._id,
       action: "approved",
@@ -192,7 +244,10 @@ async function approveDocument(req, res, next) {
       actor: req.user?.email || req.body?.actor || "reviewer",
     });
 
-    res.json(doc);
+    return res.json({
+      document: doc,
+      indexedChunks,
+    });
   } catch (err) {
     next(err);
   }

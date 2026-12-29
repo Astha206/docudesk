@@ -149,8 +149,16 @@ function normalizeExtractionPayload(raw){
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve,ms));
 
 
+function formatTimeoutError({ timeoutMs, totalBudgetMs, attempt, maxAttempts, budgetExhausted, priorError }) {
+    const scope = budgetExhausted
+        ? `exceeded ${totalBudgetMs}ms total budget`
+        : `exceeded ${timeoutMs}ms per-attempt timeout`;
+    const prior = priorError ? `; prior error: ${priorError}` : "";
+    return `Extraction timed out (${scope}, attempt ${attempt}/${maxAttempts}${prior})`;
+}
+
 // 
-async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {}) {// default second arg if nothing is passed while calling the function 
+async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 60000, totalBudgetMs = 120000} = {}) {// default second arg if nothing is passed while calling the function 
 
     // Error message from the previous attempt, appended to the next retry prompt.
     let feedback = "";
@@ -158,16 +166,37 @@ async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {
 
     // Latest raw model output, preserved for debugging/storage even on failure.
     let lastRawReply = "";
+    let lastNonTimeoutError = "";
+    const startedAt = Date.now();
+    const maxAttempts = maxRetries + 1;
     
 
-    for(let attempt =1;attempt <= maxRetries+1;attempt++){
+    for(let attempt =1;attempt <= maxAttempts;attempt++){
+        const remainingBudgetMs = totalBudgetMs - (Date.now() - startedAt);
+        if (remainingBudgetMs <= 0) {
+            return {
+                ok: false,
+                attempts: attempt - 1,
+                rawReply: lastRawReply,
+                error: formatTimeoutError({
+                    timeoutMs,
+                    totalBudgetMs,
+                    attempt: attempt - 1,
+                    maxAttempts,
+                    budgetExhausted: true,
+                    priorError: lastNonTimeoutError,
+                }),
+                errorDetail: lastNonTimeoutError || `Exceeded ${totalBudgetMs}ms total extraction budget`,
+            };
+        }
 
+        const attemptTimeoutMs = Math.min(timeoutMs, remainingBudgetMs);
         const controller = new AbortController(); // built-in cancellation controller class for canceling an ongoing network request.
         // keeps one slow Gemini call from freezing your entire request pipeline.
 
 
-        // Starts a per-attempt timeout that aborts the in-flight request if it exceeds timeoutMs.
-        const timer = setTimeout(() => controller.abort(),timeoutMs);
+        // Starts a per-attempt timeout that aborts the in-flight request if it exceeds attemptTimeoutMs.
+        const timer = setTimeout(() => controller.abort(),attemptTimeoutMs);
 
 
 
@@ -179,7 +208,7 @@ async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {
             const result = await callModel ({feedback,signal : controller.signal}); // callModel returns an object 
             clearTimeout(timer); // built-in function that cancels the pending setTimeout timer stored in timer
 
-            lastRawReply = result.rawReply ?? ""; 
+            lastRawReply = result?.rawReply ?? ""; 
 
             const parsedJson = JSON.parse(stripFences(lastRawReply));
             const normalizedJson = normalizeExtractionPayload(parsedJson);
@@ -198,6 +227,7 @@ async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {
             }
 
             feedback = `Schema validation failed: ${JSON.stringify(z.flattenError(validated.error))}`;
+            lastNonTimeoutError = feedback;
 
             if(attempt > maxRetries){
                 return {
@@ -205,6 +235,7 @@ async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {
                     attempts: attempt,
                     rawReply: lastRawReply,
                     error: feedback,
+                    errorDetail: feedback,
                 };
             }
 
@@ -214,21 +245,57 @@ async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {
             clearTimeout(timer);
             //
             const isRateLimit = err.status === 429 || String(err.message).includes("429"); // 429 is the standard HTTP status code for Too Many Requests
+            const isTransientServer = [502, 503, 504].includes(err.status) || /\b50[234]\b/.test(String(err.message));
             const isTimeout = err.name === "AbortError"; // Checks if the error came from controller.abort() firing on timeout.
+            if (!isTimeout && err?.message) {
+                lastNonTimeoutError = err.message;
+            }
+            const budgetExhausted = Date.now() - startedAt >= totalBudgetMs;
 
-            if(attempt > maxRetries){
+            if(attempt > maxRetries || err.isDailyQuota || (isTimeout && budgetExhausted)){
+                const errorMsg = isTimeout
+                    ? formatTimeoutError({
+                        timeoutMs,
+                        totalBudgetMs,
+                        attempt,
+                        maxAttempts,
+                        budgetExhausted,
+                        priorError: lastNonTimeoutError,
+                    })
+                    : isRateLimit
+                      ? "rate_limited"
+                      : err.message;
                 return {
                     ok:false,
                     attempts :attempt,
                     rawReply : lastRawReply,
-                    // chained ternary operators (condition ? valueIfTrue : valueIfFalse
-                    error : isTimeout ? "timeout" : isRateLimit ? "rate_limited" : err.message, 
+                    error : errorMsg,
+                    errorDetail: isTimeout ? (lastNonTimeoutError || err.message) : err.message,
                 }
             }
             
         
-        // Doubles the retry delay each attempt (1.5s base for 429 rate limits, 0.5s otherwise).
-        const backoffMs = (isRateLimit ? 1500 : 500)*2**(attempt-1);
+        // Doubles the retry delay each attempt (2s base for 429/503 transient errors, 0.5s otherwise), honoring Retry-After if present.
+        const defaultBackoffMs = (isRateLimit || isTransientServer ? 2000 : 500)*2**(attempt-1);
+        const retryAfterMs = Number.isFinite(err.retryAfterMs) ? Math.min(err.retryAfterMs, 60000) : 0;
+        const backoffMs = Math.max(defaultBackoffMs, retryAfterMs);
+        const remainingBeforeSleep = totalBudgetMs - (Date.now() - startedAt);
+        if (remainingBeforeSleep <= 0 || backoffMs >= remainingBeforeSleep) {
+            return {
+                ok: false,
+                attempts: attempt,
+                rawReply: lastRawReply,
+                error: formatTimeoutError({
+                    timeoutMs,
+                    totalBudgetMs,
+                    attempt,
+                    maxAttempts,
+                    budgetExhausted: true,
+                    priorError: lastNonTimeoutError,
+                }),
+                errorDetail: lastNonTimeoutError || err.message,
+            };
+        }
         await sleep(backoffMs); // // Pauses before the next retry attempt to reduce load on the model API.
         feedback = `Previous reply was invalid (${err.message}). Return ONLY valid JSON matching the schema.`
 
@@ -242,6 +309,7 @@ async function extractWithRetries(callModel,{maxRetries=2,timeoutMs = 20000} = {
         attempts: 0,
         rawReply: lastRawReply,
         error: feedback || "Extraction failed",
+        errorDetail: lastNonTimeoutError || feedback || "Extraction failed",
     };
 }
 
