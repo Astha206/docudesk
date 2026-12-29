@@ -1,0 +1,10 @@
+{
+  "vendorName": "Vendor 18 Pvt Ltd",
+  "invoiceNumber": "INV-2026-0038",
+  "invoiceDate": "2026-11-19",
+  "dueDate": "2026-12-19",
+  "currency": "AED",
+  "subtotal": 4600,
+  "tax": 828.0,
+  "total": 5428.0
+}

@@ -1,0 +1,10 @@
+{
+  "vendorName": "Vendor 3 Pvt Ltd",
+  "invoiceNumber": "INV-2026-0023",
+  "invoiceDate": "2026-11-04",
+  "dueDate": "2026-12-04",
+  "currency": "AED",
+  "subtotal": 8600,
+  "tax": 1548.0,
+  "total": 10148.0
+}

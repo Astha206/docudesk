@@ -1,0 +1,10 @@
+{
+  "vendorName": "Vendor 14 Pvt Ltd",
+  "invoiceNumber": "INV-2026-0034",
+  "invoiceDate": "2026-11-15",
+  "dueDate": "2026-12-15",
+  "currency": "INR",
+  "subtotal": 4900,
+  "tax": 882.0,
+  "total": 5782.0
+}

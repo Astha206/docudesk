@@ -1,0 +1,10 @@
+{
+  "vendorName": "Vendor 1 Pvt Ltd",
+  "invoiceNumber": "INV-2026-0001",
+  "invoiceDate": "2026-11-02",
+  "dueDate": "2026-12-02",
+  "currency": "USD",
+  "subtotal": 5900,
+  "tax": 1062.0,
+  "total": 6962.0
+}

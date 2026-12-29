@@ -1,0 +1,10 @@
+{
+  "vendorName": "Vendor 13 Pvt Ltd",
+  "invoiceNumber": "INV-2026-0033",
+  "invoiceDate": "2026-11-14",
+  "dueDate": null,
+  "currency": "USD",
+  "subtotal": 5900,
+  "tax": 1062.0,
+  "total": 6962.0
+}

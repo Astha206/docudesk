@@ -1,0 +1,141 @@
+{
+  "ranAt": "2026-12-28T11:51:56.569Z",
+  "dryRun": false,
+  "model": "gemini-3.6-flash",
+  "totalTuning": 30,
+  "sealedSkipped": 10,
+  "okCount": 12,
+  "failCount": 18,
+  "statusCounts": {
+    "auto_approved": 11,
+    "failed": 18,
+    "needs_review": 1
+  },
+  "errorCounts": {
+    "timeout": 1,
+    "rate_limited": 17
+  },
+  "failureCategoryCounts": {
+    "misread": 0,
+    "schema": 0,
+    "rule": 1,
+    "error": 18
+  },
+  "totalAttempts": 37,
+  "avgLatencyMs": 22952,
+  "fieldMatchRate": 1,
+  "worstFailures": [
+    {
+      "id": "invoice_11",
+      "difficulty": "easy",
+      "mutations": [],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "timeout"
+    },
+    {
+      "id": "invoice_17",
+      "difficulty": "easy",
+      "mutations": [],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "rate_limited"
+    },
+    {
+      "id": "invoice_18",
+      "difficulty": "easy",
+      "mutations": [],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "rate_limited"
+    },
+    {
+      "id": "invoice_19",
+      "difficulty": "easy",
+      "mutations": [],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "rate_limited"
+    },
+    {
+      "id": "invoice_21",
+      "difficulty": "medium",
+      "mutations": [
+        "rotation"
+      ],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "rate_limited"
+    },
+    {
+      "id": "invoice_22",
+      "difficulty": "medium",
+      "mutations": [
+        "blur"
+      ],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "rate_limited"
+    },
+    {
+      "id": "invoice_25",
+      "difficulty": "medium",
+      "mutations": [
+        "alt_currency"
+      ],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "rate_limited"
+    },
+    {
+      "id": "invoice_26",
+      "difficulty": "hard",
+      "mutations": [
+        "missing_due_date"
+      ],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "rate_limited"
+    },
+    {
+      "id": "invoice_27",
+      "difficulty": "hard",
+      "mutations": [
+        "missing_invoice_date"
+      ],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "rate_limited"
+    },
+    {
+      "id": "invoice_29",
+      "difficulty": "hard",
+      "mutations": [
+        "tiny_font"
+      ],
+      "category": "error",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [],
+      "error": "rate_limited"
+    }
+  ]
+}

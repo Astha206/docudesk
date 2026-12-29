@@ -4,7 +4,7 @@
   "invoiceDate": "2026-11-05",
   "dueDate": "2026-12-05",
   "currency": "INR",
-  "subtotal": 1000,
-  "tax": 180.0,
-  "total": 1180.0
+  "subtotal": 3900,
+  "tax": 702.0,
+  "total": 4602.0
 }

@@ -1,0 +1,373 @@
+[
+  {
+    "id": "invoice_01",
+    "imagePath": "eval/synthetic_v2/invoice_01.png",
+    "truthPath": "eval/synthetic_v2/invoice_01.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_02",
+    "imagePath": "eval/synthetic_v2/invoice_02.png",
+    "truthPath": "eval/synthetic_v2/invoice_02.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_03",
+    "imagePath": "eval/synthetic_v2/invoice_03.png",
+    "truthPath": "eval/synthetic_v2/invoice_03.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_04",
+    "imagePath": "eval/synthetic_v2/invoice_04.png",
+    "truthPath": "eval/synthetic_v2/invoice_04.json",
+    "split": "sealed",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_05",
+    "imagePath": "eval/synthetic_v2/invoice_05.png",
+    "truthPath": "eval/synthetic_v2/invoice_05.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_06",
+    "imagePath": "eval/synthetic_v2/invoice_06.png",
+    "truthPath": "eval/synthetic_v2/invoice_06.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_07",
+    "imagePath": "eval/synthetic_v2/invoice_07.png",
+    "truthPath": "eval/synthetic_v2/invoice_07.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_08",
+    "imagePath": "eval/synthetic_v2/invoice_08.png",
+    "truthPath": "eval/synthetic_v2/invoice_08.json",
+    "split": "sealed",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_09",
+    "imagePath": "eval/synthetic_v2/invoice_09.png",
+    "truthPath": "eval/synthetic_v2/invoice_09.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_10",
+    "imagePath": "eval/synthetic_v2/invoice_10.png",
+    "truthPath": "eval/synthetic_v2/invoice_10.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_11",
+    "imagePath": "eval/synthetic_v2/invoice_11.png",
+    "truthPath": "eval/synthetic_v2/invoice_11.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_12",
+    "imagePath": "eval/synthetic_v2/invoice_12.png",
+    "truthPath": "eval/synthetic_v2/invoice_12.json",
+    "split": "sealed",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_13",
+    "imagePath": "eval/synthetic_v2/invoice_13.png",
+    "truthPath": "eval/synthetic_v2/invoice_13.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_14",
+    "imagePath": "eval/synthetic_v2/invoice_14.png",
+    "truthPath": "eval/synthetic_v2/invoice_14.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_15",
+    "imagePath": "eval/synthetic_v2/invoice_15.png",
+    "truthPath": "eval/synthetic_v2/invoice_15.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_16",
+    "imagePath": "eval/synthetic_v2/invoice_16.png",
+    "truthPath": "eval/synthetic_v2/invoice_16.json",
+    "split": "sealed",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_17",
+    "imagePath": "eval/synthetic_v2/invoice_17.png",
+    "truthPath": "eval/synthetic_v2/invoice_17.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_18",
+    "imagePath": "eval/synthetic_v2/invoice_18.png",
+    "truthPath": "eval/synthetic_v2/invoice_18.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_19",
+    "imagePath": "eval/synthetic_v2/invoice_19.png",
+    "truthPath": "eval/synthetic_v2/invoice_19.json",
+    "split": "tuning",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_20",
+    "imagePath": "eval/synthetic_v2/invoice_20.png",
+    "truthPath": "eval/synthetic_v2/invoice_20.json",
+    "split": "sealed",
+    "difficulty": "easy",
+    "mutations": []
+  },
+  {
+    "id": "invoice_21",
+    "imagePath": "eval/synthetic_v2/invoice_21.png",
+    "truthPath": "eval/synthetic_v2/invoice_21.json",
+    "split": "tuning",
+    "difficulty": "medium",
+    "mutations": [
+      "rotation"
+    ]
+  },
+  {
+    "id": "invoice_22",
+    "imagePath": "eval/synthetic_v2/invoice_22.png",
+    "truthPath": "eval/synthetic_v2/invoice_22.json",
+    "split": "tuning",
+    "difficulty": "medium",
+    "mutations": [
+      "blur"
+    ]
+  },
+  {
+    "id": "invoice_23",
+    "imagePath": "eval/synthetic_v2/invoice_23.png",
+    "truthPath": "eval/synthetic_v2/invoice_23.json",
+    "split": "tuning",
+    "difficulty": "medium",
+    "mutations": [
+      "alt_currency"
+    ]
+  },
+  {
+    "id": "invoice_24",
+    "imagePath": "eval/synthetic_v2/invoice_24.png",
+    "truthPath": "eval/synthetic_v2/invoice_24.json",
+    "split": "sealed",
+    "difficulty": "medium",
+    "mutations": [
+      "rotation",
+      "blur"
+    ]
+  },
+  {
+    "id": "invoice_25",
+    "imagePath": "eval/synthetic_v2/invoice_25.png",
+    "truthPath": "eval/synthetic_v2/invoice_25.json",
+    "split": "tuning",
+    "difficulty": "medium",
+    "mutations": [
+      "alt_currency"
+    ]
+  },
+  {
+    "id": "invoice_26",
+    "imagePath": "eval/synthetic_v2/invoice_26.png",
+    "truthPath": "eval/synthetic_v2/invoice_26.json",
+    "split": "tuning",
+    "difficulty": "hard",
+    "mutations": [
+      "missing_due_date"
+    ]
+  },
+  {
+    "id": "invoice_27",
+    "imagePath": "eval/synthetic_v2/invoice_27.png",
+    "truthPath": "eval/synthetic_v2/invoice_27.json",
+    "split": "tuning",
+    "difficulty": "hard",
+    "mutations": [
+      "missing_invoice_date"
+    ]
+  },
+  {
+    "id": "invoice_28",
+    "imagePath": "eval/synthetic_v2/invoice_28.png",
+    "truthPath": "eval/synthetic_v2/invoice_28.json",
+    "split": "sealed",
+    "difficulty": "hard",
+    "mutations": [
+      "dual_tax_lines"
+    ]
+  },
+  {
+    "id": "invoice_29",
+    "imagePath": "eval/synthetic_v2/invoice_29.png",
+    "truthPath": "eval/synthetic_v2/invoice_29.json",
+    "split": "tuning",
+    "difficulty": "hard",
+    "mutations": [
+      "tiny_font"
+    ]
+  },
+  {
+    "id": "invoice_30",
+    "imagePath": "eval/synthetic_v2/invoice_30.png",
+    "truthPath": "eval/synthetic_v2/invoice_30.json",
+    "split": "tuning",
+    "difficulty": "hard",
+    "mutations": [
+      "dual_tax_lines",
+      "blur"
+    ]
+  },
+  {
+    "id": "invoice_31",
+    "imagePath": "eval/synthetic_v2/invoice_31.png",
+    "truthPath": "eval/synthetic_v2/invoice_31.json",
+    "split": "tuning",
+    "difficulty": "medium",
+    "mutations": [
+      "rotation"
+    ]
+  },
+  {
+    "id": "invoice_32",
+    "imagePath": "eval/synthetic_v2/invoice_32.png",
+    "truthPath": "eval/synthetic_v2/invoice_32.json",
+    "split": "sealed",
+    "difficulty": "medium",
+    "mutations": [
+      "blur",
+      "alt_currency"
+    ]
+  },
+  {
+    "id": "invoice_33",
+    "imagePath": "eval/synthetic_v2/invoice_33.png",
+    "truthPath": "eval/synthetic_v2/invoice_33.json",
+    "split": "tuning",
+    "difficulty": "hard",
+    "mutations": [
+      "missing_due_date",
+      "rotation"
+    ]
+  },
+  {
+    "id": "invoice_34",
+    "imagePath": "eval/synthetic_v2/invoice_34.png",
+    "truthPath": "eval/synthetic_v2/invoice_34.json",
+    "split": "tuning",
+    "difficulty": "hard",
+    "mutations": [
+      "dual_tax_lines",
+      "tiny_font"
+    ]
+  },
+  {
+    "id": "invoice_35",
+    "imagePath": "eval/synthetic_v2/invoice_35.png",
+    "truthPath": "eval/synthetic_v2/invoice_35.json",
+    "split": "tuning",
+    "difficulty": "medium",
+    "mutations": [
+      "alt_currency"
+    ]
+  },
+  {
+    "id": "invoice_36",
+    "imagePath": "eval/synthetic_v2/invoice_36.png",
+    "truthPath": "eval/synthetic_v2/invoice_36.json",
+    "split": "sealed",
+    "difficulty": "hard",
+    "mutations": [
+      "missing_invoice_date",
+      "blur"
+    ]
+  },
+  {
+    "id": "invoice_37",
+    "imagePath": "eval/synthetic_v2/invoice_37.png",
+    "truthPath": "eval/synthetic_v2/invoice_37.json",
+    "split": "tuning",
+    "difficulty": "hard",
+    "mutations": [
+      "tiny_font",
+      "rotation"
+    ]
+  },
+  {
+    "id": "invoice_38",
+    "imagePath": "eval/synthetic_v2/invoice_38.png",
+    "truthPath": "eval/synthetic_v2/invoice_38.json",
+    "split": "tuning",
+    "difficulty": "medium",
+    "mutations": [
+      "rotation",
+      "alt_currency"
+    ]
+  },
+  {
+    "id": "invoice_39",
+    "imagePath": "eval/synthetic_v2/invoice_39.png",
+    "truthPath": "eval/synthetic_v2/invoice_39.json",
+    "split": "tuning",
+    "difficulty": "hard",
+    "mutations": [
+      "dual_tax_lines",
+      "missing_due_date"
+    ]
+  },
+  {
+    "id": "invoice_40",
+    "imagePath": "eval/synthetic_v2/invoice_40.png",
+    "truthPath": "eval/synthetic_v2/invoice_40.json",
+    "split": "sealed",
+    "difficulty": "hard",
+    "mutations": [
+      "blur",
+      "tiny_font",
+      "rotation"
+    ]
+  }
+]

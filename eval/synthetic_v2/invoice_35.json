@@ -1,0 +1,10 @@
+{
+  "vendorName": "Vendor 15 Pvt Ltd",
+  "invoiceNumber": "INV-2026-0035",
+  "invoiceDate": "2026-11-16",
+  "dueDate": "2026-12-16",
+  "currency": "JPY",
+  "subtotal": 8600,
+  "tax": 1548.0,
+  "total": 10148.0
+}

@@ -1,0 +1,10 @@
+{
+  "vendorName": "Vendor 19 Pvt Ltd",
+  "invoiceNumber": "INV-2026-0039",
+  "invoiceDate": "2026-11-20",
+  "dueDate": null,
+  "currency": "INR",
+  "subtotal": 4900,
+  "tax": 882.0,
+  "total": 5782.0
+}

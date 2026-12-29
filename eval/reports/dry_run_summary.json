@@ -1,0 +1,116 @@
+{
+  "ranAt": "2026-12-27T16:14:09.774Z",
+  "dryRun": true,
+  "model": "gemini-3.6-flash",
+  "totalTuning": 30,
+  "sealedSkipped": 10,
+  "okCount": 30,
+  "failCount": 0,
+  "statusCounts": {
+    "needs_review": 29,
+    "failed": 1
+  },
+  "errorCounts": {},
+  "failureCategoryCounts": {
+    "misread": 0,
+    "schema": 0,
+    "rule": 5,
+    "error": 0
+  },
+  "totalAttempts": 30,
+  "avgLatencyMs": 4,
+  "fieldMatchRate": 1,
+  "worstFailures": [
+    {
+      "id": "invoice_23",
+      "difficulty": "medium",
+      "mutations": [
+        "alt_currency"
+      ],
+      "category": "rule",
+      "status": "needs_review",
+      "mismatches": [],
+      "issues": [
+        {
+          "rule": "currency",
+          "severity": "warning",
+          "message": "Unexpected currency AED"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "invoice_25",
+      "difficulty": "medium",
+      "mutations": [
+        "alt_currency"
+      ],
+      "category": "rule",
+      "status": "needs_review",
+      "mismatches": [],
+      "issues": [
+        {
+          "rule": "currency",
+          "severity": "warning",
+          "message": "Unexpected currency JPY"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "invoice_27",
+      "difficulty": "hard",
+      "mutations": [
+        "missing_invoice_date"
+      ],
+      "category": "rule",
+      "status": "failed",
+      "mismatches": [],
+      "issues": [
+        {
+          "rule": "required_field",
+          "severity": "error",
+          "message": "Missing invoiceDate"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "invoice_35",
+      "difficulty": "medium",
+      "mutations": [
+        "alt_currency"
+      ],
+      "category": "rule",
+      "status": "needs_review",
+      "mismatches": [],
+      "issues": [
+        {
+          "rule": "currency",
+          "severity": "warning",
+          "message": "Unexpected currency JPY"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "invoice_38",
+      "difficulty": "medium",
+      "mutations": [
+        "rotation",
+        "alt_currency"
+      ],
+      "category": "rule",
+      "status": "needs_review",
+      "mismatches": [],
+      "issues": [
+        {
+          "rule": "currency",
+          "severity": "warning",
+          "message": "Unexpected currency AED"
+        }
+      ],
+      "error": null
+    }
+  ]
+}
